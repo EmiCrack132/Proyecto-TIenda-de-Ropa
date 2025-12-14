@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Búsqueda de Productos</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <nav>
+    <h2>BÚSQUEDA DE PRODUCTOS</h2>
+    <a href="/">Volver</a>
+  </nav>
+  
+  <div class="container">
+    <h1>Buscar Productos</h1>
+    
+    <label for="busqueda">Nombre del producto:</label>
+    <input 
+      type="text" 
+      id="busqueda" 
+      placeholder="Escribe para buscar..."
+      style="margin-bottom: 20px;">
+    
+    <div id="resultados">
+      <p style="color: #00ff00;">Escribe algo para comenzar la búsqueda...</p>
+    </div>
+  </div>
+
+  <script>
+    const inputBusqueda = document.getElementById('busqueda');
+    const divResultados = document.getElementById('resultados');
+
+    // Búsqueda en tiempo real con keyup
+    inputBusqueda.addEventListener('keyup', function() {
+      const query = this.value.trim();
+
+      if (query.length === 0) {
+        divResultados.innerHTML = '<p style="color: #00ff00;">Escribe algo para comenzar la búsqueda...</p>';
+        return;
+      }
+
+      if (query.length < 2) {
+        divResultados.innerHTML = '<p style="color: #ffaa00;">Escribe al menos 2 caracteres...</p>';
+        return;
+      }
+
+      // Realizar búsqueda
+      fetch(`/api/buscar-productos?q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.length === 0) {
+            divResultados.innerHTML = '<p style="color: #ff0000;">No se encontraron productos</p>';
+            return;
+          }
+
+          let html = '<table><thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock Total</th></tr></thead><tbody>';
+          
+          data.forEach(producto => {
+            html += `
+              <tr>
+                <td>${producto.id}</td>
+                <td>${producto.nombre}</td>
+                <td>${producto.categoria}</td>
+                <td>$${producto.precio}</td>
+                <td>${producto.stock_total || 0}</td>
+              </tr>`;
+          });
+          
+          html += '</tbody></table>';
+          divResultados.innerHTML = html;
+        })
+        .catch(error => {
+          divResultados.innerHTML = '<p style="color: #ff0000;">Error en la búsqueda</p>';
+        });
+    });
+  </script>
+</body>
+</html>

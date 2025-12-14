@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Archivos</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <nav>
+    <h2>GESTIÓN DE ARCHIVOS</h2>
+    <a href="/">Volver al Panel</a>
+  </nav>
+  
+  <div class="container">
+    <h1>Importar/Exportar Inventario</h1>
+    
+    <!-- SECCIÓN: DESCARGAR ARCHIVOS -->
+    <div style="border: 2px solid #00ff00; padding: 25px; margin-bottom: 30px;">
+      <h2>Descargar Inventario Actual</h2>
+      <p style="color: #00ff00;">Exporta el inventario completo en diferentes formatos</p>
+      
+      <div style="display: flex; gap: 15px; margin-top: 20px;">
+        <a href="/descargar-stock-excel" class="btn" style="margin: 0;">
+          📊 Descargar Excel
+        </a>
+        <a href="/descargar-stock-pdf" class="btn" style="margin: 0;">
+          📄 Descargar PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: SUBIR EXCEL -->
+    <div style="border: 2px solid #00ff00; padding: 25px;">
+      <h2>Subir Excel para Actualizar Stock</h2>
+      <p style="color: #00ff00;">Sube un archivo Excel para actualizar el inventario masivamente</p>
+      
+      <div style="background: #001a00; padding: 15px; margin: 20px 0; border: 1px solid #00ff00;">
+        <h3>Formato del Excel:</h3>
+        <p>El archivo debe tener las siguientes columnas:</p>
+        <ul style="margin-left: 20px;">
+          <li><strong>ropa_id</strong> - ID del producto (número)</li>
+          <li><strong>talla</strong> - Talla (XS, S, M, L, XL, XXL)</li>
+          <li><strong>stock</strong> - Cantidad en inventario (número)</li>
+        </ul>
+        <p style="color: #ffaa00; margin-top: 10px;">⚠️ El stock se REEMPLAZARÁ con el valor del Excel</p>
+      </div>
+
+      <div style="background: #001a00; padding: 15px; margin: 20px 0; border: 1px solid #00ff00;">
+        <h3>Ejemplo:</h3>
+        <table style="width: 100%; margin-top: 10px;">
+          <thead>
+            <tr>
+              <th>ropa_id</th>
+              <th>talla</th>
+              <th>stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>M</td>
+              <td>50</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>L</td>
+              <td>30</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>S</td>
+              <td>25</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <form action="/subir-stock-excel" method="POST" enctype="multipart/form-data">
+        <label for="excelFile">Seleccionar archivo Excel:</label>
+        <input type="file" id="excelFile" name="excelFile" accept=".xlsx, .xls" required>
+        <small style="color: #00ff00;">Formatos aceptados: .xlsx, .xls</small>
+        
+        <button type="submit" style="margin-top: 20px;">Subir y Procesar</button>
+      </form>
+    </div>
+
+    <button onclick="window.location.href='/'">Volver al Panel</button>
+  </div>
+</body>
+</html>

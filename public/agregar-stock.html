@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agregar Stock</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <nav>
+    <h2>AGREGAR STOCK</h2>
+    <a href="/">Volver al Panel</a>
+  </nav>
+  
+  <div class="container">
+    <h1>Agregar Stock por Talla</h1>
+    <form action="/agregar-stock" method="POST">
+      <label for="ropa_id">Seleccionar Producto:</label>
+      <select id="ropa_id" name="ropa_id" required>
+        <option value="">Cargando productos...</option>
+      </select>
+      
+      <div id="stock-actual" style="margin: 15px 0; padding: 15px; border: 1px solid #00ff00; display: none;">
+        <h3>Stock Actual por Talla:</h3>
+        <div id="lista-stock"></div>
+      </div>
+      
+      <label for="talla">Talla:</label>
+      <select id="talla" name="talla" required>
+        <option value="XS">XS</option>
+        <option value="S">S</option>
+        <option value="M">M</option>
+        <option value="L">L</option>
+        <option value="XL">XL</option>
+        <option value="XXL">XXL</option>
+      </select>
+      
+      <label for="cantidad">Cantidad a Agregar:</label>
+      <input type="number" id="cantidad" name="cantidad" min="1" required>
+      
+      <button type="submit">Agregar Stock</button>
+    </form>
+  </div>
+
+  <script>
+    // Cargar productos
+    fetch('/api/ropa')
+      .then(res => res.json())
+      .then(data => {
+        const select = document.getElementById('ropa_id');
+        select.innerHTML = '<option value="">-- Selecciona un producto --</option>';
+        
+        data.forEach(item => {
+          const option = document.createElement('option');
+          option.value = item.id;
+          option.textContent = `${item.nombre} - ${item.categoria}`;
+          select.appendChild(option);
+        });
+      });
+    
+    // Mostrar stock actual por talla
+    document.getElementById('ropa_id').addEventListener('change', function() {
+      const ropaId = this.value;
+      const stockDiv = document.getElementById('stock-actual');
+      const listaStock = document.getElementById('lista-stock');
+      
+      if (ropaId) {
+        fetch(`/api/stock-tallas/${ropaId}`)
+          .then(res => res.json())
+          .then(tallas => {
+            if (tallas.length === 0) {
+              listaStock.innerHTML = '<p>Este producto no tiene stock aún.</p>';
+            } else {
+              let html = '<table style="width:100%;"><tr><th>Talla</th><th>Stock</th></tr>';
+              tallas.forEach(t => {
+                html += `<tr><td>${t.talla}</td><td>${t.stock}</td></tr>`;
+              });
+              html += '</table>';
+              listaStock.innerHTML = html;
+            }
+            stockDiv.style.display = 'block';
+          });
+      } else {
+        stockDiv.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eliminar Productos/Stock</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <nav>
+    <h2>ELIMINAR PRODUCTOS/STOCK</h2>
+    <a href="/">Volver al Panel</a>
+  </nav>
+  
+  <div class="container">
+    <h1>Gestión de Eliminación</h1>
+    
+    <!-- Tabs -->
+    <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+      <button onclick="mostrarTab('producto')" id="btn-producto" class="btn" style="margin: 0;">Eliminar Producto Completo</button>
+      <button onclick="mostrarTab('stock')" id="btn-stock" class="btn" style="margin: 0; background: #001a00;">Eliminar Stock por Talla</button>
+    </div>
+
+    <!-- TAB: Eliminar Producto Completo -->
+    <div id="tab-producto">
+      <h2>Eliminar Producto Completo</h2>
+      <p style="color: #ff0000;">⚠️ Esto eliminará el producto y TODO su stock</p>
+      
+      <form action="/eliminar-producto" method="POST" onsubmit="return confirm('¿Estás seguro? Esto no se puede deshacer.')">
+        <label for="ropa_id_producto">Seleccionar Producto:</label>
+        <select id="ropa_id_producto" name="ropa_id" required>
+          <option value="">Cargando productos...</option>
+        </select>
+        
+        <div id="preview-producto" style="margin: 20px 0; padding: 15px; border: 1px solid #00ff00; display: none;">
+          <h3>Información del Producto:</h3>
+          <div id="info-producto"></div>
+        </div>
+        
+        <button type="submit" style="background: #cc0000;">Eliminar Producto Completo</button>
+      </form>
+    </div>
+
+    <!-- TAB: Eliminar Stock por Talla -->
+    <div id="tab-stock" style="display: none;">
+      <h2>Eliminar Stock de una Talla</h2>
+      <p style="color: #ffaa00;">⚠️ Esto solo eliminará el stock de la talla seleccionada</p>
+      
+      <form action="/eliminar-stock" method="POST" onsubmit="return confirm('¿Confirmas eliminar el stock de esta talla?')">
+        <label for="ropa_id_stock">Seleccionar Producto:</label>
+        <select id="ropa_id_stock" name="ropa_id" required>
+          <option value="">Cargando productos...</option>
+        </select>
+        
+        <div id="stock-disponible" style="margin: 20px 0; padding: 15px; border: 1px solid #00ff00; display: none;">
+          <h3>Stock Actual:</h3>
+          <div id="lista-tallas"></div>
+        </div>
+        
+        <label for="talla">Talla a Eliminar:</label>
+        <select id="talla" name="talla" required>
+          <option value="">-- Primero selecciona un producto --</option>
+        </select>
+        
+        <button type="submit" style="background: #cc6600;">Eliminar Stock de Talla</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Cargar productos
+    function cargarProductos() {
+      fetch('/api/ropa')
+        .then(res => res.json())
+        .then(data => {
+          const select1 = document.getElementById('ropa_id_producto');
+          const select2 = document.getElementById('ropa_id_stock');
+          
+          select1.innerHTML = '<option value="">-- Selecciona un producto --</option>';
+          select2.innerHTML = '<option value="">-- Selecciona un producto --</option>';
+          
+          data.forEach(item => {
+            const option1 = document.createElement('option');
+            option1.value = item.id;
+            option1.textContent = `${item.nombre} - ${item.categoria}`;
+            option1.dataset.nombre = item.nombre;
+            option1.dataset.categoria = item.categoria;
+            select1.appendChild(option1);
+            
+            const option2 = option1.cloneNode(true);
+            select2.appendChild(option2);
+          });
+        });
+    }
+    
+    cargarProductos();
+    
+    // Mostrar tabs
+    function mostrarTab(tab) {
+      if (tab === 'producto') {
+        document.getElementById('tab-producto').style.display = 'block';
+        document.getElementById('tab-stock').style.display = 'none';
+        document.getElementById('btn-producto').style.background = '';
+        document.getElementById('btn-stock').style.background = '#001a00';
+      } else {
+        document.getElementById('tab-producto').style.display = 'none';
+        document.getElementById('tab-stock').style.display = 'block';
+        document.getElementById('btn-producto').style.background = '#001a00';
+        document.getElementById('btn-stock').style.background = '';
+      }
+    }
+    
+    // Preview de producto a eliminar
+    document.getElementById('ropa_id_producto').addEventListener('change', function() {
+      const selected = this.options[this.selectedIndex];
+      const previewDiv = document.getElementById('preview-producto');
+      const infoDiv = document.getElementById('info-producto');
+      
+      if (this.value) {
+        infoDiv.innerHTML = `
+          <p><strong>Nombre:</strong> ${selected.dataset.nombre}</p>
+          <p><strong>Categoría:</strong> ${selected.dataset.categoria}</p>
+          <p style="color:#ff0000;"><strong>Se eliminará este producto y todo su stock</strong></p>
+        `;
+        previewDiv.style.display = 'block';
+      } else {
+        previewDiv.style.display = 'none';
+      }
+    });
+    
+    // Cargar tallas disponibles para eliminar
+    document.getElementById('ropa_id_stock').addEventListener('change', function() {
+      const ropaId = this.value;
+      const stockDiv = document.getElementById('stock-disponible');
+      const listaTallas = document.getElementById('lista-tallas');
+      const selectTalla = document.getElementById('talla');
+      
+      if (ropaId) {
+        fetch(`/api/stock-tallas/${ropaId}`)
+          .then(res => res.json())
+          .then(tallas => {
+            selectTalla.innerHTML = '<option value="">-- Selecciona una talla --</option>';
+            
+            if (tallas.length === 0) {
+              listaTallas.innerHTML = '<p>Este producto no tiene stock.</p>';
+              selectTalla.innerHTML = '<option value="">No hay tallas para eliminar</option>';
+            } else {
+              let html = '<table style="width:100%;"><tr><th>Talla</th><th>Stock</th></tr>';
+              tallas.forEach(t => {
+                html += `<tr><td>${t.talla}</td><td>${t.stock}</td></tr>`;
+                
+                const option = document.createElement('option');
+                option.value = t.talla;
+                option.textContent = `${t.talla} (Stock: ${t.stock})`;
+                selectTalla.appendChild(option);
+              });
+              html += '</table>';
+              listaTallas.innerHTML = html;
+            }
+            stockDiv.style.display = 'block';
+          });
+      } else {
+        stockDiv.style.display = 'none';
+        selectTalla.innerHTML = '<option value="">-- Primero selecciona un producto --</option>';
+      }
+    });
+  </script>
+</body>
+</html>
